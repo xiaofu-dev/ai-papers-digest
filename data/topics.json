@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "agents",
+    "name": "AI Agents",
+    "description": "Papers on tool use, retrieval, planning, and autonomous agents that let language models act in the world.",
+    "icon": "◆"
+  },
+  {
+    "slug": "llm-reasoning",
+    "name": "LLM Reasoning",
+    "description": "Architectures, pretraining, prompting, and reasoning methods that power large language models.",
+    "icon": "✦"
+  },
+  {
+    "slug": "diffusion-video",
+    "name": "Diffusion & Video Generation",
+    "description": "Generative models for images and video: VAE, GAN, DDPM, score-based models, and their successors.",
+    "icon": "◐"
+  },
+  {
+    "slug": "multimodal",
+    "name": "Multimodal",
+    "description": "Models that combine vision, language, and 3D, from CLIP and ViT to LLaVA and neural rendering.",
+    "icon": "◈"
+  },
+  {
+    "slug": "reinforcement-learning",
+    "name": "Reinforcement Learning",
+    "description": "Policy optimization, deep RL, and self-play systems from DQN to MuZero.",
+    "icon": "⬡"
+  },
+  {
+    "slug": "ai-safety",
+    "name": "AI Safety & Alignment",
+    "description": "Instruction following, human feedback, preference optimization, and AI safety research.",
+    "icon": "⬢"
+  },
+  {
+    "slug": "embodied-ai",
+    "name": "Embodied AI",
+    "description": "World models and agents that perceive, predict, and act in physical or simulated environments.",
+    "icon": "⟡"
+  },
+  {
+    "slug": "efficiency-optimization",
+    "name": "Efficiency & Optimization",
+    "description": "Training and inference efficiency: adapters, attention optimizations, normalization, and scaling.",
+    "icon": "⟁"
+  }
+]
