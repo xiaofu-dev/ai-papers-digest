@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# environment / secrets
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+token.txt
+
+# build output
+dist/
+build/
+out/
+_site/
+
+# caches
+.cache/
+.parcel-cache/
+.next/
+*.tsbuildinfo
+
+# editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# logs
+*.log
+npm-debug.log*
