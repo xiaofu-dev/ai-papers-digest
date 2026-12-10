@@ -10,6 +10,7 @@ No third-party dependencies. Every generated page includes:
 """
 import html
 import json
+import os
 import shutil
 from datetime import date
 from pathlib import Path
@@ -17,6 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DIST = ROOT / "dist"
+# Absolute origin for sitemap/robots only. Pages keep relative links so the same
+# build works on pages.dev and on a custom domain. Optional; empty = relative.
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
 SITE = {
     "name": "AI Papers Digest",
     "tagline": "Ten papers worth your time, every week.",
@@ -353,9 +357,10 @@ def main():
             urls.append("/" + rel)
     urls = sorted(set(urls))
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
-         "".join(f"  <url><loc>{esc(u)}</loc></url>\n" for u in urls) + "</urlset>\n"
+         "".join(f"  <url><loc>{esc(SITE_URL + u)}</loc></url>\n" for u in urls) + "</urlset>\n"
     (DIST / "sitemap.xml").write_text(sm, encoding="utf-8")
-    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: /sitemap.xml\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
 
     print(f"Built {len(list(DIST.rglob('*.html')))} HTML pages into {DIST}")
     print(f"  classics: {len(classics_sorted)}, recent: {len(recent)}, topics: {len(topics)}")
