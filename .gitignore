@@ -32,3 +32,7 @@ _site/
 # logs
 *.log
 npm-debug.log*
+
+# python
+__pycache__/
+*.pyc
