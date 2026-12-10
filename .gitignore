@@ -39,3 +39,6 @@ __pycache__/
 
 # wrangler local cache / state
 .wrangler/
+
+# workbuddy workspace data
+.workbuddy/
