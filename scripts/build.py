@@ -41,8 +41,12 @@ def arxiv_url(aid):
 
 
 def code_url(p):
-    """Best-effort code link from curated field; always present."""
-    return p.get("code_url") or "https://paperswithcode.com/"
+    """Best-effort code link: curated > HF github_repo > PwC search by arxiv id."""
+    return (
+        p.get("code_url")
+        or p.get("github_repo")
+        or f"https://paperswithcode.com/search?q_meta=&q_type=&q={p['arxiv_id']}"
+    )
 
 
 def authors_str(p, limit=6):
@@ -218,7 +222,11 @@ def main():
     shutil.copy(DATA / "style.css", DIST / "assets" / "style.css")
 
     topics = load("topics.json")
-    curated = load("curated.json")  # authored interpretations keyed by arxiv_id
+    curated = {}
+    if (DATA / "curated.json").exists():
+        curated.update(load("curated.json"))
+    if (DATA / "recent_curated.json").exists():
+        curated.update(load("recent_curated.json"))
     classics = load("classics_verified.json")
     recent = load("recent_verified.json")
 
