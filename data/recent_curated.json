@@ -12,7 +12,7 @@
   },
   "2611.22115": {
     "tldr": "We present Xing 4, a series of large language models that extends the TeleChat lineage through coordinated advances in model architecture and training infrastructure on Ascend.\nThis report describes the design principles and systems engineering behind the series, spanning architecture selection, large-scale pretraining, and reasoning and agentic post-training.\nWe study how sparse activation, attention design, model depth and width, and speculative decoding balance model capacity with computation, memory access, and execution overhead.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (161 upvotes). Read it because: We present Xing 4, a series of large language models that extends the TeleChat lineage through coordinated advances in model architecture and training infrastructure...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (161 upvotes). Read it because: We present Xing 4, a series of large language models that extends the TeleChat lineage through coordinated advances in model architecture and training infrastructure on...",
     "key_findings": [
       "This report describes the design principles and systems engineering behind the series, spanning architecture selection, large-scale pretraining, and reasoning and agentic post-training.",
       "We study how sparse activation, attention design, model depth and width, and speculative decoding balance model capacity with computation, memory access, and execution overhead.",
@@ -67,7 +67,7 @@
   },
   "2611.21003": {
     "tldr": "We present K2-Horizon, a fleet of six fully open language models, from a 0.9B dense model to a 375B-A23B MoE, built for general-purpose reasoning and agentic work across math and science, software engineering, deep research, office automation, and beyond.\nThe models lead or are competitive with strong open models of their size on agentic and coding benchmarks.\nOn the modeling side, to strengthen reasoning, we introduce Mixture-of-Value Attention (MoVA), applying MoE to attention value projections, and softplus attention gating, a more flexible, theoretically motivated gate.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (94 upvotes). Read it because: We present K2-Horizon, a fleet of six fully open language models, from a 0.9B dense model to a 375B-A23B MoE, built for general-purpose reasoning and agentic work...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (94 upvotes). Read it because: We present K2-Horizon, a fleet of six fully open language models, from a 0.9B dense model to a 375B-A23B MoE...",
     "key_findings": [
       "The models lead or are competitive with strong open models of their size on agentic and coding benchmarks.",
       "On the modeling side, to strengthen reasoning, we introduce Mixture-of-Value Attention (MoVA), applying MoE to attention value projections, and softplus attention gating, a more flexible, theoretically motivated gate.",
@@ -111,7 +111,7 @@
   },
   "2611.29897": {
     "tldr": "Long-horizon, real-time controllable motion generation is essential for interactive animation and humanoid robotics, where an agent must respond to changing instructions and spatial goals while moving.\nExisting autoregressive diffusion methods generate motion incrementally, but bounded attention caches limit access to distant history, while repeated denoising introduces substantial inference overhead.\nWe present Motion Mamba 2.0, a Mamba-based root-body diffusion architecture that integrates local attention, resumable recurrent states, and persistent content memory (PCM) for long-horizon controllable motion generation.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (235 upvotes). Read it because: Long-horizon, real-time controllable motion generation is essential for interactive animation and humanoid robotics, where an agent must respond to changing...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (235 upvotes). Read it because: Long-horizon, real-time controllable motion generation is essential for interactive animation and humanoid robotics...",
     "key_findings": [
       "Existing autoregressive diffusion methods generate motion incrementally, but bounded attention caches limit access to distant history, while repeated denoising introduces substantial inference overhead.",
       "We present Motion Mamba 2.0, a Mamba-based root-body diffusion architecture that integrates local attention, resumable recurrent states, and persistent content memory (PCM) for long-horizon controllable motion generation.",
@@ -166,7 +166,7 @@
   },
   "2611.31201": {
     "tldr": "Frontier multimodal models exhibit extraordinary generalization in generating robot actions from observations and instructions, enabling a new paradigm in which they serve directly as policies within closed-loop robotic harnesses.\nHowever, the design principles of such harnesses, and the capabilities underlying their strong performance, remain unclear.\nWe present Embo-Harness, a framework for systematically studying frontier-model-as-policy harnesses.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (109 upvotes). Read it because: Frontier multimodal models exhibit extraordinary generalization in generating robot actions from observations and instructions, enabling a new paradigm in which they...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (109 upvotes). Read it because: Frontier multimodal models exhibit extraordinary generalization in generating robot actions from observations and instructions...",
     "key_findings": [
       "However, the design principles of such harnesses, and the capabilities underlying their strong performance, remain unclear.",
       "We present Embo-Harness, a framework for systematically studying frontier-model-as-policy harnesses.",
@@ -177,7 +177,7 @@
   },
   "2611.30634": {
     "tldr": "We propose loom attention, which allows a Transformer to dynamically rewire its circuits at every token by interweaving a head's vertical attention over the outputs of earlier heads (to obtain its query, key and value) with its horizontal attention over tokens.\nWe instantiate vertical attention efficiently with normalized and gated linear attention over a per-token matrix memory, which stores the compressed head outputs and serves as a second residual stream.\nThis yields LoomFormer, a dual-stream architecture that splits control and content between the vector and matrix streams.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (102 upvotes). Read it because: We propose loom attention, which allows a Transformer to dynamically rewire its circuits at every token by interweaving a head's vertical attention over the outputs...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (102 upvotes). Read it because: We propose loom attention, which allows a Transformer to dynamically rewire its circuits at every token by interweaving a head's vertical attention over the outputs of...",
     "key_findings": [
       "We instantiate vertical attention efficiently with normalized and gated linear attention over a per-token matrix memory, which stores the compressed head outputs and serves as a second residual stream.",
       "This yields LoomFormer, a dual-stream architecture that splits control and content between the vector and matrix streams.",
@@ -232,7 +232,7 @@
   },
   "2612.03907": {
     "tldr": "Scaling large language models has relied on growing parameters, data, and compute together, leaving open how far efficiency can be pushed at fixed parameter count, in both finite-data and fresh-data regimes.\nA natural route is superposition, reusing shared weights for multiple computation steps along the two orthogonal dimensions of autoregressive modeling.\nVertical depth loops iterate shared layers within each token, while horizontal cross-token loops pass each position's final state to the next token.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (142 upvotes). Read it because: Scaling large language models has relied on growing parameters, data, and compute together, leaving open how far efficiency can be pushed at fixed parameter count, in...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (142 upvotes). Read it because: Scaling large language models has relied on growing parameters, data, and compute together, leaving open how far efficiency can be pushed at fixed parameter count...",
     "key_findings": [
       "A natural route is superposition, reusing shared weights for multiple computation steps along the two orthogonal dimensions of autoregressive modeling.",
       "Vertical depth loops iterate shared layers within each token, while horizontal cross-token loops pass each position's final state to the next token.",
@@ -254,7 +254,7 @@
   },
   "2612.04362": {
     "tldr": "Existing benchmarks for physical AI remain concentrated on a narrow range of robotic platforms and activities, limiting their ability to assess unfamiliar embodiment use in unexpected conditions.\nWe introduce EmbodiVerse, the first large-scale benchmark focused on open-world embodiments and task scenarios.\nIt comprises 1,000 tasks spanning 143 embodiments, derived from real-world scenarios and constructed through a comprehensive real-to-sim pipeline.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (126 upvotes). Read it because: Existing benchmarks for physical AI remain concentrated on a narrow range of robotic platforms and activities, limiting their ability to assess unfamiliar embodiment...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (126 upvotes). Read it because: Existing benchmarks for physical AI remain concentrated on a narrow range of robotic platforms and activities...",
     "key_findings": [
       "We introduce EmbodiVerse, the first large-scale benchmark focused on open-world embodiments and task scenarios.",
       "It comprises 1,000 tasks spanning 143 embodiments, derived from real-world scenarios and constructed through a comprehensive real-to-sim pipeline.",
@@ -276,7 +276,7 @@
   },
   "2612.05086": {
     "tldr": "Simulating a hypothetical scenario in a real city requires more than rendering it: one must determine what the scenario implies at that location, and where and from what height to observe it.\nA flood spreading across a district is best seen from above; a tree falling onto a street, from the ground.\nA recent real-city world model, Seoul World Model (SWM1), renders long-range videos across Seoul from retrieved street-view images, but it leaves these decisions to user-specified text prompts and camera paths, and it observes the city only from street level.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (118 upvotes). Read it because: Simulating a hypothetical scenario in a real city requires more than rendering it: one must determine what the scenario implies at that location, and where and from...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (118 upvotes). Read it because: Simulating a hypothetical scenario in a real city requires more than rendering it: one must determine what the scenario implies at that location...",
     "key_findings": [
       "A flood spreading across a district is best seen from above; a tree falling onto a street, from the ground.",
       "A recent real-city world model, Seoul World Model (SWM1), renders long-range videos across Seoul from retrieved street-view images, but it leaves these decisions to user-specified text prompts and camera paths, and it observes the city only from street level.",
@@ -309,7 +309,7 @@
   },
   "2612.03216": {
     "tldr": "Pretrained Vision-Language Models (VLMs) have demonstrated remarkable capabilities in visual understanding, yet extending these established foundations to image generation within Unified Multimodal Models (UMMs) remains challenging.\nRather than relying on independent diffusion backbones or auxiliary VAE representations, we introduce Beers, an end-to-end UMM that directly preserves the native visual encoder and language backbone of a pretrained VLM, fully sharing multimodal computation across understanding, generation, and editing.\nTo address the challenges of direct RGB prediction, we introduce a Dimension Bottleneck into the gated detail-residual pathway and append three Transformer blocks in the pixel prediction head.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (111 upvotes). Read it because: Pretrained Vision-Language Models (VLMs) have demonstrated remarkable capabilities in visual understanding, yet extending these established foundations to image...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (111 upvotes). Read it because: Pretrained Vision-Language Models (VLMs) have demonstrated remarkable capabilities in visual understanding...",
     "key_findings": [
       "Rather than relying on independent diffusion backbones or auxiliary VAE representations, we introduce Beers, an end-to-end UMM that directly preserves the native visual encoder and language backbone of a pretrained VLM, fully sharing multimodal computation across understanding, generation, and editing.",
       "To address the challenges of direct RGB prediction, we introduce a Dimension Bottleneck into the gated detail-residual pathway and append three Transformer blocks in the pixel prediction head.",
@@ -397,7 +397,7 @@
   },
   "2612.11702": {
     "tldr": "Recent advances in LLM-based 3D modeling have made it possible to pair agent-built coarse proxies with video diffusion renderers, enabling a hybrid generation paradigm for interactive video world models.\nScaling this paradigm requires models to handle diverse proxy types and varying levels of detail while maintaining consistent appearance across long trajectories and repeated visits.\nHowever, existing datasets are limited in scale and cover a narrow range of proxy fidelities and modalities, with short trajectories that lack sufficient loop closures for learning long-term consistency.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (84 upvotes). Read it because: Recent advances in LLM-based 3D modeling have made it possible to pair agent-built coarse proxies with video diffusion renderers, enabling a hybrid generation...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (84 upvotes). Read it because: Recent advances in LLM-based 3D modeling have made it possible to pair agent-built coarse proxies with video diffusion renderers...",
     "key_findings": [
       "Scaling this paradigm requires models to handle diverse proxy types and varying levels of detail while maintaining consistent appearance across long trajectories and repeated visits.",
       "However, existing datasets are limited in scale and cover a narrow range of proxy fidelities and modalities, with short trajectories that lack sufficient loop closures for learning long-term consistency.",
@@ -419,7 +419,7 @@
   },
   "2612.12838": {
     "tldr": "Large language model (LLM) agents can autonomously perform the research loop for hours, revising code, running experiments, and incorporating the results into the next revision.\nHowever, a loop that runs is not a loop that improves: an agent can increase the metric that it observes while producing a method that fails on unseen inputs.\nExisting evaluations largely assess whether an agent can complete a task from a specification, leaving open whether it can improve a method that already works such that the gain holds on unseen inputs.",
-    "why_it_matters": "Trending on Hugging Face Daily Papers this week (75 upvotes). Read it because: Large language model (LLM) agents can autonomously perform the research loop for hours, revising code, running experiments, and incorporating the results into the...",
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (75 upvotes). Read it because: Large language model (LLM) agents can autonomously perform the research loop for hours, revising code, running experiments...",
     "key_findings": [
       "However, a loop that runs is not a loop that improves: an agent can increase the metric that it observes while producing a method that fails on unseen inputs.",
       "Existing evaluations largely assess whether an agent can complete a task from a specification, leaving open whether it can improve a method that already works such that the gain holds on unseen inputs.",

@@ -317,8 +317,18 @@ C = {
 
 def main():
     out = ROOT / "data" / "curated.json"
-    out.write_text(json.dumps(C, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Wrote {len(C)} curated entries to {out}")
+    # Normalize authoring keys -> build.py schema keys
+    normalized = {}
+    for aid, v in C.items():
+        normalized[aid] = {
+            "tldr": v.get("tldr", ""),
+            "why_it_matters": v.get("why", ""),
+            "key_findings": v.get("findings", []),
+            "code_url": v.get("code", ""),
+            "topic": v.get("topic", ""),
+        }
+    out.write_text(json.dumps(normalized, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Wrote {len(normalized)} curated entries to {out}")
 
 if __name__ == "__main__":
     main()

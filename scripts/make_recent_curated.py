@@ -59,7 +59,16 @@ def why_from_abstract(rec, topic):
         claim = "a newly released paper"
     claim = claim if claim.endswith((".", "!", "?")) else claim + "."
     if len(claim) > 170:
-        claim = claim[:167].rsplit(" ", 1)[0] + "..."
+        cut = claim[:170]
+        # prefer cutting at a comma/clause boundary for readability
+        for sep in (", ", "; ", " — "):
+            pos = cut.rfind(sep)
+            if pos > 100:
+                cut = cut[:pos]
+                break
+        else:
+            cut = cut.rsplit(" ", 1)[0]
+        claim = cut.rstrip(",;: ") + "..."
     signal = f"Trending on Hugging Face Daily Papers this week ({up} upvotes)."
     return f"{signal} Read it because: {claim}"
 
