@@ -214,6 +214,21 @@ def paper_page(p, topics):
 </article>""")
 
 
+def not_found_page():
+    """Custom 404 page. Cloudflare Pages serves this with HTTP 404 for unknown paths.
+    Uses the same page_shell/classes as every other page so styling is identical.
+    """
+    return page_shell("Page Not Found", f"""<nav class="crumbs"><a href="/index.html">Home</a> / 404</nav>
+<section class="prose not-found">
+  <h1>404 — Page not found</h1>
+  <p>That page doesn't exist, or it has moved. The address may be misspelled, or the paper may no longer be in this week's digest.</p>
+  <p>Try the homepage, this week's top 10, or browse the classics.</p>
+  <p class="hero-actions"><a class="btn btn-primary" href="/index.html">← Back to home</a>
+  <a class="btn" href="/weekly/index.html">This week's top 10</a>
+  <a class="btn" href="/papers/classics/index.html">50 classic papers</a></p>
+</section>""")
+
+
 def main():
     # idempotent clean rebuild
     if DIST.exists():
@@ -345,10 +360,15 @@ def main():
 <h2>What this is not</h2>
 <p>This is not a full mirror of arXiv. It is an editorial digest: structured summaries plus links, not full-text reprints.</p></section>""", active="About"), encoding="utf-8")
 
+    # ---------- custom 404 (Pages serves this with HTTP 404 for unknown paths) ----------
+    (DIST / "404.html").write_text(not_found_page(), encoding="utf-8")
+
     # ---------- sitemap & robots ----------
     urls = []
     for p in DIST.rglob("*.html"):
         rel = p.relative_to(DIST).as_posix()
+        if rel == "404.html":  # error page must not be indexed
+            continue
         if rel == "index.html":
             urls.append("/")
         elif rel.endswith("/index.html"):
