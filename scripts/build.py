@@ -389,6 +389,10 @@ def main():
     (DIST / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
 
+    # Canonicalize the two legacy classics aliases without duplicating page content.
+    (DIST / "_redirects").write_text(
+        "/classics /classics/ 301\n/classics.html /classics/ 301\n", encoding="utf-8")
+
     print(f"Built {len(list(DIST.rglob('*.html')))} HTML pages into {DIST}")
     print(f"  classics: {len(classics_sorted)}, recent: {len(recent)}, topics: {len(topics)}")
 

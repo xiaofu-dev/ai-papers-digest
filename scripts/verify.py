@@ -115,6 +115,17 @@ def main():
         else:
             bad("sitemap classics canonicalization mismatch")
 
+    redirects_path = DIST / "_redirects"
+    if not redirects_path.exists():
+        bad("_redirects missing")
+    else:
+        redirects = redirects_path.read_text(encoding="utf-8")
+        required_rules = ["/classics /classics/ 301", "/classics.html /classics/ 301"]
+        if all(rule in redirects for rule in required_rules):
+            ok("classics alias redirects are configured")
+        else:
+            bad("classics alias redirects missing")
+
     # ---------- 2. 0 dead internal links ----------
     dead = []
     total_links = 0
