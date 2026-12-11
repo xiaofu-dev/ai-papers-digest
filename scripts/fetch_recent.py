@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""Fetch the last 4 weeks of AI papers from Hugging Face Daily Papers.
+"""Append one new weekly issue of AI papers from Hugging Face Daily Papers.
 
-The daily feed already carries real upvotes, githubRepo, githubStars, ai_summary
-and ai_keywords — no per-paper detail calls needed. We group by ISO week and
-pick top-10 by upvotes, then verify arXiv metadata + OpenAlex citations.
-Resumable and fast.
+Append mode: existing issues in data/recent_verified.json are never touched.
+Each run fetches the last complete Mon-Sun week (override with --end/--days),
+drops papers already published in earlier issues, ranks the rest by real
+upvotes, verifies arXiv metadata (unverified candidates are skipped and the
+next-ranked paper takes their place) and pulls OpenAlex citation counts.
+The new issue is appended as week = max(existing weeks) + 1.
+
+Usage:
+    python3 scripts/fetch_recent.py              # last complete week
+    python3 scripts/fetch_recent.py --end 2026-12-13 --days 7
+    python3 scripts/fetch_recent.py --week 5 --force   # redo issue 5
 """
+import argparse
 import json
 import time
 import urllib.request
@@ -17,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NS = {"a": "http://www.w3.org/2005/Atom"}
 UA = {"User-Agent": "ai-papers-digest/0.1 (build verification)"}
-TODAY = date(2026, 12, 10)  # fixed build date for reproducibility
+TODAY = date.today()
 
 HF_DAILY = "https://huggingface.co/api/daily_papers?date={}&limit=100"
 ARXIV = "https://export.arxiv.org/api/query"
@@ -93,102 +101,136 @@ def fetch_openalex(aid):
     }
 
 
-def main():
-    out = ROOT / "data" / "recent_verified.json"
-    weeks = []
-    for w in range(4):
-        end = TODAY - timedelta(weeks=w)
-        start = end - timedelta(days=6)
-        weeks.append((start, end))
-    weeks.reverse()
+def last_complete_week(today):
+    """(start, end) of the most recent complete Mon-Sun week before today."""
+    end = today - timedelta(days=today.weekday() + 1)  # last Sunday
+    return end - timedelta(days=6), end
 
+
+def collect_candidates(start, end, exclude_ids):
     all_papers = {}
-    for wi, (start, end) in enumerate(weeks, 1):
-        day = start
-        print(f"[Week {wi}] {start} .. {end}", flush=True)
-        while day <= end:
-            entries = daily_papers(day)
-            for e in entries:
-                p = e.get("paper", {}) or {}
-                aid = p.get("id")
-                if not aid:
-                    continue
-                rec = all_papers.setdefault(aid, {
-                    "arxiv_id": aid,
-                    "hf_title": p.get("title") or e.get("title"),
-                    "hf_authors": [a.get("name") for a in (p.get("authors") or []) if a.get("name")],
-                    "hf_published": (p.get("publishedAt") or "")[:10],
-                    "upvotes": p.get("upvotes") or 0,
-                    "github_repo": p.get("githubRepo"),
-                    "github_stars": p.get("githubStars"),
-                    "ai_summary": p.get("ai_summary"),
-                    "ai_keywords": p.get("ai_keywords") or [],
-                    "days_seen": set(),
-                })
-                # keep the max upvotes seen across days
-                rec["upvotes"] = max(rec["upvotes"], p.get("upvotes") or 0)
-                if not rec["github_repo"] and p.get("githubRepo"):
-                    rec["github_repo"] = p.get("githubRepo")
-                if not rec["ai_summary"] and p.get("ai_summary"):
-                    rec["ai_summary"] = p.get("ai_summary")
-                rec["days_seen"].add(day.isoformat())
-            time.sleep(0.1)
-            day += timedelta(days=1)
+    day = start
+    while day <= end:
+        for e in daily_papers(day):
+            p = e.get("paper", {}) or {}
+            aid = p.get("id")
+            if not aid or aid in exclude_ids:
+                continue
+            rec = all_papers.setdefault(aid, {
+                "arxiv_id": aid,
+                "hf_title": p.get("title") or e.get("title"),
+                "hf_authors": [a.get("name") for a in (p.get("authors") or []) if a.get("name")],
+                "hf_published": (p.get("publishedAt") or "")[:10],
+                "upvotes": p.get("upvotes") or 0,
+                "github_repo": p.get("githubRepo"),
+                "github_stars": p.get("githubStars"),
+                "ai_summary": p.get("ai_summary"),
+                "ai_keywords": p.get("ai_keywords") or [],
+                "days_seen": set(),
+            })
+            rec["upvotes"] = max(rec["upvotes"], p.get("upvotes") or 0)
+            if not rec["github_repo"] and p.get("githubRepo"):
+                rec["github_repo"] = p.get("githubRepo")
+            if not rec["ai_summary"] and p.get("ai_summary"):
+                rec["ai_summary"] = p.get("ai_summary")
+            rec["days_seen"].add(day.isoformat())
+        time.sleep(0.1)
+        day += timedelta(days=1)
+    return sorted(all_papers.values(),
+                  key=lambda r: (-r["upvotes"], -len(r["days_seen"]), r["arxiv_id"]))
 
-    print(f"Collected {len(all_papers)} unique papers from HF daily feeds", flush=True)
 
-    def week_index(pub):
-        try:
-            pd = date.fromisoformat(pub)
-        except Exception:
-            return 3
-        for i, (s, e) in enumerate(weeks):
-            if s <= pd <= e:
-                return i
-        return 3
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--end", help="last day of the fetch window (YYYY-MM-DD); "
+                                  "default: last Sunday (complete Mon-Sun week)")
+    ap.add_argument("--days", type=int, default=7, help="window length in days")
+    ap.add_argument("--week", type=int, help="issue number to write; "
+                                             "default: max existing week + 1")
+    ap.add_argument("--force", action="store_true",
+                    help="replace records of --week if they already exist")
+    args = ap.parse_args()
 
-    by_week = {0: [], 1: [], 2: [], 3: []}
-    for rec in all_papers.values():
-        by_week[week_index(rec.get("hf_published") or "")].append(rec)
+    out = ROOT / "data" / "recent_verified.json"
+    existing = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
+    existing_weeks = sorted({r["week"] for r in existing})
+    week = args.week or (max(existing_weeks) + 1 if existing_weeks else 1)
+    if week in existing_weeks:
+        if not args.force:
+            raise SystemExit(f"week {week} already exists in {out.name}; "
+                             "use --force to replace it")
+        existing = [r for r in existing if r["week"] != week]
+    exclude_ids = {r["arxiv_id"] for r in existing}
 
-    selected = {}
-    for wi in range(4):
-        ranked = sorted(by_week[wi], key=lambda r: (-r["upvotes"], -len(r["days_seen"]), r["arxiv_id"]))
-        top = ranked[:10]
-        print(f"  Week {wi+1}: {len(by_week[wi])} candidates -> top {len(top)} "
-              f"upvotes={[r['upvotes'] for r in top]}", flush=True)
-        for r in top:
-            selected[r["arxiv_id"]] = (wi + 1, r)
+    if args.end:
+        end = date.fromisoformat(args.end)
+        start = end - timedelta(days=args.days - 1)
+    else:
+        start, end = last_complete_week(TODAY)
+    print(f"[Issue {week}] fetching HF Daily Papers {start} .. {end}", flush=True)
 
-    print(f"Fetching arXiv metadata for {len(selected)} papers...", flush=True)
-    arxiv = fetch_arxiv_batch(list(selected.keys()))
+    ranked = collect_candidates(start, end, exclude_ids)
+    print(f"Collected {len(ranked)} new candidates "
+          f"(excluded {len(exclude_ids)} already-published)", flush=True)
+    if not ranked:
+        raise SystemExit("no candidates in window; nothing appended")
+
+    # Verify arXiv in ranked order until 10 verified; unverified are skipped
+    # and the next-ranked candidate takes their place.
+    selected = []
+    tried = 0
+    while len(selected) < 10 and tried < min(len(ranked), 40):
+        batch = ranked[tried:tried + 15]
+        tried += len(batch)
+        arxiv = fetch_arxiv_batch([r["arxiv_id"] for r in batch])
+        for r in batch:
+            a = arxiv.get(r["arxiv_id"]) or {}
+            if a.get("title"):
+                selected.append((r, a))
+                if len(selected) == 10:
+                    break
+            else:
+                print(f"  skip unverified {r['arxiv_id']} "
+                      f"(upvotes={r['upvotes']})", flush=True)
+    print(f"Selected {len(selected)} verified papers, "
+          f"upvotes={[r['upvotes'] for r, _ in selected]}", flush=True)
+    if not selected:
+        raise SystemExit("no verified papers; nothing appended")
 
     print("Fetching OpenAlex citations...", flush=True)
-    results = []
-    ordered = sorted(selected.items(), key=lambda kv: (kv[1][0], -kv[1][1]["upvotes"]))
-    for i, (aid, (wi, r)) in enumerate(ordered, 1):
-        oa = fetch_openalex(aid)
-        a = arxiv.get(aid) or {}
-        results.append({
-            "arxiv_id": aid,
-            "week": wi,
+    new_records = []
+    for i, (r, a) in enumerate(selected, 1):
+        oa = fetch_openalex(r["arxiv_id"])
+        new_records.append({
+            "arxiv_id": r["arxiv_id"],
+            "week": week,
             "upvotes": r["upvotes"],
             "days_seen": sorted(r["days_seen"]),
             "github_repo": r["github_repo"],
             "github_stars": r["github_stars"],
             "ai_summary": r["ai_summary"],
             "ai_keywords": r["ai_keywords"],
-            "verified": bool(a.get("title")),
-            "arxiv": a or None,
+            "verified": True,
+            "arxiv": a,
             "hf_title": r["hf_title"],
             "hf_authors": r["hf_authors"],
             "openalex": oa,
+            "stats_retrieved": TODAY.isoformat(),
         })
-        out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"  [{i}/{len(selected)}] {aid} cites={oa.get('citation_count')}", flush=True)
+        print(f"  [{i}/{len(selected)}] {r['arxiv_id']} "
+              f"cites={oa.get('citation_count')}", flush=True)
         time.sleep(0.1)
 
-    print(f"\nWrote {out} ({len(results)} papers)", flush=True)
+    merged = existing + new_records
+    merged.sort(key=lambda r: (r["week"], -r["upvotes"]))
+    out.write_text(json.dumps(merged, ensure_ascii=False, indent=2),
+                   encoding="utf-8")
+    print(f"\nAppended issue {week} ({len(new_records)} papers); "
+          f"{out} now holds {len(merged)} papers across "
+          f"{len({r['week'] for r in merged})} issues", flush=True)
+    print("Next: write curated entries for the new papers "
+          "(make_recent_curated.py only adds missing ones), then build+verify.",
+          flush=True)
 
 
 if __name__ == "__main__":

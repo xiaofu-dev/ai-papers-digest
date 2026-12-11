@@ -1,0 +1,41 @@
+# Build, verify, then deploy to the existing Cloudflare Pages project.
+# Verification is a hard gate: if verify.py fails, nothing is deployed and
+# the live site keeps serving the previous version.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-verify-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build (production URL for sitemap/robots)
+        env:
+          SITE_URL: https://ai-papers.x-f.ai
+        run: python3 scripts/build.py
+
+      - name: Verify (gate — failure blocks deploy)
+        run: python3 scripts/verify.py
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=ai-papers-digest --branch main

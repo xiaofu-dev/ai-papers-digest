@@ -21,11 +21,29 @@ DIST = ROOT / "dist"
 # Absolute origin for sitemap/robots only. Pages keep relative links so the same
 # build works on pages.dev and on a custom domain. Optional; empty = relative.
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+def _stats_date():
+    """Citation statistics date, derived from the data itself.
+
+    Fetch scripts stamp each record with `stats_retrieved` (the day its
+    OpenAlex citation count was pulled). The site shows the newest stamp.
+    Records fetched before stamping existed fall back to the original
+    2026-12-10 pull, so the date only moves when data is actually refreshed.
+    """
+    stamps = []
+    for name in ("recent_verified.json", "classics_verified.json"):
+        try:
+            recs = json.loads((DATA / name).read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        stamps += [r["stats_retrieved"] for r in recs if r.get("stats_retrieved")]
+    return max(stamps) if stamps else "2026-12-10"
+
+
 SITE = {
     "name": "AI Papers Digest",
     "tagline": "Ten papers worth your time, every week.",
     "base": "",  # relative links; pages.dev + custom-domain safe
-    "stats_date": "2026-12-10",
+    "stats_date": _stats_date(),
     "source": "OpenAlex",
 }
 DISCLAIMER = ("Interpretation is a popular-science reference only — the original paper prevails. "

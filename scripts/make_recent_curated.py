@@ -77,11 +77,17 @@ def main():
     src = ROOT / "data" / "recent_verified.json"
     out = ROOT / "data" / "recent_curated.json"
     recs = json.loads(src.read_text(encoding="utf-8"))
-    curated = {}
+    # Merge mode: keep existing curated entries (incl. hand-written editorial
+    # lines) untouched; only add template entries for papers that lack one.
+    curated = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+    added = 0
     for r in recs:
         if not r.get("verified"):
             continue
         aid = r["arxiv_id"]
+        if aid in curated:
+            continue
+        added += 1
         a = r.get("arxiv") or {}
         title = a.get("title") or r.get("hf_title")
         topic = r.get("topic") or topic_for(r)
@@ -105,7 +111,8 @@ def main():
             "topic": topic,
         }
     out.write_text(json.dumps(curated, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Wrote {len(curated)} recent curated entries")
+    print(f"Recent curated: {len(curated)} entries ({added} newly added, "
+          f"{len(curated) - added} existing kept untouched)")
 
 
 if __name__ == "__main__":

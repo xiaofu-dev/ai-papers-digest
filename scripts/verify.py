@@ -79,11 +79,15 @@ def main():
     if len(paper_pages) != expected_papers:
         bad(f"paper page count mismatch: got {len(paper_pages)}, expected {expected_papers}")
 
-    # weekly issues: 4
+    # weekly issues: one per distinct week in the recent data
+    expected_weeks = sorted({r["week"] for r in vrecent})
     issues = list((DIST / "weekly").glob("issue-*.html"))
-    ok(f"weekly issues: {len(issues)} (expected 4)")
-    if len(issues) != 4:
+    ok(f"weekly issues: {len(issues)} (expected {len(expected_weeks)} for weeks {expected_weeks})")
+    if len(issues) != len(expected_weeks):
         bad(f"weekly issue count mismatch: {len(issues)}")
+    for w in expected_weeks:
+        if not (DIST / "weekly" / f"issue-{w}.html").exists():
+            bad(f"weekly issue page missing: issue-{w}.html")
 
     # topic pages: 8 + index
     topic_pages = [p for p in (DIST / "topics").glob("*.html") if p.name != "index.html"]
