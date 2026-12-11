@@ -282,12 +282,16 @@ def main():
             paper_page(p, topics), encoding="utf-8")
 
     # ---------- classics index ----------
+    # Keep the original /papers/classics/ page byte-for-byte stable for existing
+    # links, and also publish the canonical /classics/ alias requested by users.
     cards = "\n".join(paper_card(p, topics) for p in classics_sorted)
-    (DIST / "papers" / "classics" / "index.html").write_text(
-        page_shell("Classic Papers", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Classics</nav>
+    classics_index = page_shell("Classic Papers", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Classics</nav>
 <header class="page-head"><h1>50 Classic Papers</h1>
 <p>Landmark papers that shaped modern AI, ranked by real citation counts. Every entry links to the arXiv original and its code.</p></header>
-<div class="card-grid">{cards}</div>""", active="Classics"), encoding="utf-8")
+<div class="card-grid">{cards}</div>""", active="Classics")
+    (DIST / "papers" / "classics" / "index.html").write_text(classics_index, encoding="utf-8")
+    (DIST / "classics").mkdir(parents=True, exist_ok=True)
+    (DIST / "classics" / "index.html").write_text(classics_index, encoding="utf-8")
 
     # ---------- weekly issues ----------
     issues = {}
@@ -368,6 +372,9 @@ def main():
     for p in DIST.rglob("*.html"):
         rel = p.relative_to(DIST).as_posix()
         if rel == "404.html":  # error page must not be indexed
+            continue
+        if rel == "papers/classics/index.html":
+            # /classics/ is the canonical index; avoid duplicate sitemap entries.
             continue
         if rel == "index.html":
             urls.append("/")

@@ -13,6 +13,7 @@ import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -89,6 +90,30 @@ def main():
     ok(f"topic pages: {len(topic_pages)} (expected {len(topics)})")
     if len(topic_pages) != len(topics):
         bad(f"topic page count mismatch: {len(topic_pages)}")
+
+    # ---------- 1b. canonical classics index ----------
+    classics_alias = DIST / "classics" / "index.html"
+    if not classics_alias.exists():
+        bad("canonical classics index missing: /classics/index.html")
+    else:
+        txt = classics_alias.read_text(encoding="utf-8")
+        card_count = txt.count('class="paper-card"')
+        paper_links = set(re.findall(r'href="/papers/\d{4}\.\d{4,5}\.html"', txt))
+        if card_count != 50 or len(paper_links) != 50:
+            bad(f"classics index mismatch: {card_count} cards, {len(paper_links)} unique paper links (expected 50/50)")
+        else:
+            ok("canonical classics index: 50 cards and 50 unique paper links")
+
+    sitemap_path = DIST / "sitemap.xml"
+    if not sitemap_path.exists():
+        bad("sitemap.xml missing")
+    else:
+        locs = re.findall(r"<loc>(.*?)</loc>", sitemap_path.read_text(encoding="utf-8"))
+        paths = [urlsplit(u).path.rstrip("/") for u in locs]
+        if "/classics" in paths and "/papers/classics" not in paths:
+            ok("sitemap uses canonical /classics/ and excludes duplicate /papers/classics/")
+        else:
+            bad("sitemap classics canonicalization mismatch")
 
     # ---------- 2. 0 dead internal links ----------
     dead = []
