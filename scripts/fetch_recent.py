@@ -67,13 +67,23 @@ def fetch_arxiv_batch(ids):
     for start in range(0, len(ids), 25):
         chunk = ids[start:start + 25]
         q = "&".join(["id_list=" + ",".join(chunk), "max_results=" + str(len(chunk))])
-        raw = http_get(ARXIV + "?" + q)
-        if not raw:
-            continue
-        try:
-            root = ET.fromstring(raw)
-        except Exception:
-            continue
+        root = None
+        for attempt in range(8):
+            raw = http_get(ARXIV + "?" + q)
+            if raw:
+                try:
+                    root = ET.fromstring(raw)
+                    break
+                except Exception:
+                    # arXiv returns plain-text "Rate exceeded." when throttled;
+                    # that is not "paper not found", so back off and retry
+                    # instead of silently skipping the whole batch.
+                    print(f"    arXiv throttled/unparseable (attempt {attempt+1}), "
+                          f"backing off", flush=True)
+            time.sleep(30 * (attempt + 1))
+        if root is None:
+            raise SystemExit("arXiv API unreachable/throttled after retries; "
+                             "nothing appended, rerun later")
         for e in root.findall("a:entry", NS):
             raw_id = e.find("a:id", NS).text.strip().rsplit("/", 1)[-1]
             base = raw_id.split("v")[0]

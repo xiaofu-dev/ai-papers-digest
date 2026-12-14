@@ -438,5 +438,115 @@
     ],
     "code_url": "https://github.com/misraj-ai/locfix",
     "topic": "agents"
+  },
+  "2612.17181": {
+    "topic": "diffusion-video",
+    "code_url": "https://github.com/Halley-Lab/Awesome-3D-Coding",
+    "tldr": "A survey that frames 3D coding — representing spatial and dynamic content as executable programs rather than meshes or splats — under one formulation and taxonomy.\nIt covers sketches, parametric CAD, procedural geometry, shaders, articulated physics, interactive scenes, animation scripts, and world-state transitions.",
+    "key_findings": [
+      "Catalogs 50 datasets and 71 benchmarks for the field.",
+      "Identifies four factors that make reported scores hard to compare: execution filtering, extra target cues, shared procedural templates, and geometric normalization.",
+      "Proposes a counterfactual protocol that tests whether generated programs keep their design intent after edits."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (136 upvotes). Read it because generated 3D assets are hard to edit, simulate, or manufacture, and this paper maps the program-based alternative — plus why current benchmark numbers are not comparable."
+  },
+  "2612.05701": {
+    "topic": "embodied-ai",
+    "code_url": "https://github.com/Roban-AI/levels-of-embodied-intelligence",
+    "tldr": "Levels of Embodied Intelligence (LoEI) is a six-level framework describing how deployed embodied systems acquire and retain capabilities, from programmed control to improving the learning process itself.\nTask breadth is reported alongside learning autonomy, and retained updates can live in policies, executable skills, or persistent memory.",
+    "key_findings": [
+      "The evaluation protocol measures gains on held-out tasks across operating periods, using a matched control with updates held fixed.",
+      "A reporting template traces each retained update to its source and records the human effort in practice, resets, and approval.",
+      "Auditing public evidence for 24 selected systems, none met the full criteria for sustained autonomous improvement, mainly due to short physical runs or missing matched controls."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (103 upvotes). Read it because 'self-evolving robot' claims are hard to compare, and this gives a concrete yardstick — including the finding that no audited system yet clears the top bar."
+  },
+  "2612.17172": {
+    "topic": "embodied-ai",
+    "code_url": "https://paperswithcode.com/search?q=2612.17172",
+    "tldr": "PyRUA-Coder 1.0 is an open 27B robot-use agent trained exclusively in simulation, built on Residual Contextual Reasoning (RCR): line-level semantic annotations instead of standalone chain-of-thought.\nThe argument is that executable code already captures spatial, temporal, and compositional structure, making much explicit reasoning redundant.",
+    "key_findings": [
+      "Across five simulation benchmarks it outperforms an equally sized reasoning agent with 18-45x lower token consumption at roughly 1 second per inference turn.",
+      "RCR improves zero-shot task success over code-only generation by 6.6 and 12.1 percentage points on two unseen benchmarks.",
+      "On RoboTwin 2.0 (unseen robot and physics engine) it reaches 57.1% success, and the same policy runs zero-shot in real time on an unseen physical dual-arm robot."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (97 upvotes). Read it because it challenges the 'more reasoning' default for robot agents: a more expressive action representation may buy both speed and generalization."
+  },
+  "2612.14777": {
+    "topic": "diffusion-video",
+    "code_url": "https://github.com/GenuX-Tech/ObjectAnchor",
+    "tldr": "Object Anchor is an instance-centric framework for generative video rendering that gives each object a persistent spatial anchor in world coordinates.\nIts core, InstRoPE, extends rotary position embeddings with instance identity and the 6-DoF camera-to-anchor transform so attention can relate observations of the same object across views and time.",
+    "key_findings": [
+      "Targets the inconsistency of object appearance under motion and scene revisits in current generative rendering.",
+      "Introduces HyperScene, a dataset of artist-modeled indoor scenes with instance-level meshes and annotations, including 5-15s and 1-2min rendered videos.",
+      "Verified on MiniMax-H3 and Wan2.1-I2V-14B, with state-of-the-art object consistency and camera following among open-source models on PROWBench."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (95 upvotes). Read it because object identity drifting across frames is a core failure of generative rendering, and anchoring objects in world coordinates is a clean fix."
+  },
+  "2612.17246": {
+    "topic": "llm-reasoning",
+    "code_url": "https://github.com/muzishen/Awesome-Latent-Knowledge",
+    "tldr": "A survey of latent knowledge in large foundation models: learned information whose expression or use is limited under specific task and access conditions.\nIt traces how such knowledge forms and is organized, and relates it to parametric, implicit, and dark knowledge in distillation.",
+    "key_findings": [
+      "Behavioral comparisons show when answers change, but attributing a change to knowledge access requires accounting for the evidence each condition provides.",
+      "Probes can recover information absent from an answer, while targeted interventions test whether the model actually uses it to reach a decision.",
+      "Reuse should be assessed by performance on new inputs, whether the donor is still needed at inference, and which original capabilities are retained."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (90 upvotes). Read it because models often 'know' things they do not reliably say or use, and this paper separates real elicitation from prompts or readouts that quietly do the work."
+  },
+  "2612.04464": {
+    "topic": "agents",
+    "code_url": "https://github.com/SecondAct-AI/ORGWorld",
+    "tldr": "ORGWorld benchmarks AI agents as collaborative coworkers: 56 simulated company environments, each a full nine-hour workday across nine business systems, a company handbook, and 15 simulated colleagues.\nA workday counts as solved only when all required responsibilities are completed and no prohibited action occurs.",
+    "key_findings": [
+      "Each day mixes routine operational responsibilities with a cross-department project whose subtasks only colleagues can complete.",
+      "Verification combines expert review and solvability checks with programmatic checks of business outcomes, prohibited actions, and temporal constraints.",
+      "Across 18 frontier models, the best solves 69.6% of workdays and the second 55.4%, while 13 models remain below 20%."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (81 upvotes). Read it because it measures the thing deployments actually need — carrying a full day of organizational obligations unsupervised — and most frontier models are far from reliable at it."
+  },
+  "2612.15631": {
+    "topic": "multimodal",
+    "code_url": "https://github.com/QwenLM/Qwen-SVG",
+    "tldr": "Qwen-SVG unifies vision, language, and audio generation as a single code-generation problem, using executable code as the shared representation instead of latent embeddings.\nCodeLanguage, CodeImage, and CodeVideo describe text, images, and motion, while CodeAudio stores quantized cosine coefficients that a JavaScript renderer turns back into waveforms.",
+    "key_findings": [
+      "Code elements specify what to render and expose the parameters controlling the result, unlike opaque latent representations.",
+      "Speech, sound effects, and music are brought into the same code document via a compact modified discrete cosine transform representation.",
+      "Across nine tasks, a common code-generation formulation supports unified multimodal generation."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (71 upvotes). Read it because it is a bet that explicit, editable code can replace latent alignment as the glue between modalities."
+  },
+  "2612.11712": {
+    "topic": "diffusion-video",
+    "code_url": "https://github.com/dyfcalid/code-any-shape",
+    "tldr": "Code-Any-Shape is a vision-language model that generates image-aligned 3D programs in a single forward pass, instead of meshes or iterative render-and-compare agents.\nIt introduces GeoFunc, a general-purpose geometry language, and CAS-600K, a corpus of 617K image-3D-code triplets across 19.8K categories and five domains.",
+    "key_findings": [
+      "Trained with supervised fine-tuning and reinforcement learning using hierarchical execution-grounded rewards.",
+      "Surpasses frontier proprietary models in geometric accuracy, per the authors' experiments.",
+      "Matches agent-based methods at roughly 200x lower cost, with state-of-the-art results on CAS-Bench and three external benchmarks."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (60 upvotes). Read it because editable 3D programs from one image, in one pass and at a fraction of agent-loop cost, would make generated shapes usable downstream."
+  },
+  "2612.13700": {
+    "topic": "diffusion-video",
+    "code_url": "https://github.com/TaobaoTmall-AlgorithmProducts/WearAct",
+    "tldr": "WearAct is a streaming, interactive video virtual try-on framework that models user-garment interaction such as jacket opening and hood lifting, not just garment rendering.\nIt combines an interaction-rich training-triplet pipeline, multi-task training with related tasks, and event-guided streaming reinforcement learning.",
+    "key_findings": [
+      "The RL explores forked rollouts near interaction events and rewards both the current chunk and future trajectories.",
+      "Introduces WearAct-Bench, measuring garment fidelity, long-term consistency, and interaction correctness.",
+      "Reports state-of-the-art performance on both public benchmarks and the proposed benchmark."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (60 upvotes). Read it because try-on that reacts correctly when you open a jacket or lift a hood is the difference between a demo and a shopping tool."
+  },
+  "2612.15097": {
+    "topic": "multimodal",
+    "code_url": "https://github.com/Tencent/WeMM-Embedding",
+    "tldr": "WeMM-Embedding-Omni is a family of universal omnimodal embedding models from 0.9B to 35B-A3B, covering text, images, visual documents, standalone audio, native audio-visual video, and interleaved inputs.\nTraining combines large-scale omnimodal alignment, multi-teacher distillation, and joint training that folds closed-set decision tasks into the same bi-encoder.",
+    "key_findings": [
+      "The 35B-A3B model reaches 65.4 on MMEB-v3, and even the 0.9B model exceeds most larger baselines, per the report.",
+      "Outperforms existing baselines by nearly 10 points on the MAEB audio and MVEB audio-visual video benchmarks.",
+      "Joint audio-visual encoding consistently improves over visual-only representations; model weights and code are released."
+    ],
+    "why_it_matters": "Trending on Hugging Face Daily Papers this week (60 upvotes). Read it because one embedding model across every modality simplifies retrieval stacks, and the small variant punching above its size matters for deployment cost."
   }
 }
