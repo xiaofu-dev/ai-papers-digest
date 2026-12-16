@@ -382,6 +382,8 @@ def main():
 <p>Numbers — citation counts, parameter counts, accuracy figures — are taken from the cited source and never invented. Citation counts come from OpenAlex, retrieved {SITE['stats_date']}. Every paper page links to the arXiv original and to code, and carries a disclaimer: interpretations are a popular-science reference; the original paper prevails.</p>
 <h2>What this is not</h2>
 <p>This is not a full mirror of arXiv. It is an editorial digest: structured summaries plus links, not full-text reprints.</p>
+<h2>Contact</h2>
+<p>Questions or corrections? Email <a href="mailto:ai-papers@x-f.ai">ai-papers@x-f.ai</a>.</p>
 <h2>Privacy</h2>
 <p>We use Cloudflare Web Analytics for anonymous, aggregate visit statistics. It does not use cookies and does not track individual visitors.</p></section>""", active="About"), encoding="utf-8")
 
