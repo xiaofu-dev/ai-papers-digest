@@ -20,7 +20,7 @@ DATA = ROOT / "data"
 DIST = ROOT / "dist"
 # Absolute origin for sitemap/robots only. Pages keep relative links so the same
 # build works on pages.dev and on a custom domain. Optional; empty = relative.
-SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://ai-papers.x-f.ai").rstrip("/")
 def _stats_date():
     """Citation statistics date, derived from the data itself.
 
@@ -113,7 +113,7 @@ def markdown_inline(text):
     return s
 
 
-def page_shell(title, body, active=None):
+def page_shell(title, body, active=None, path=None):
     nav = [
         ("Home", "index.html"),
         ("Weekly Top 10", "weekly/index.html"),
@@ -133,6 +133,8 @@ def page_shell(title, body, active=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · {SITE['name']}</title>
 <meta name="description" content="{esc(SITE['tagline'])}">
+{f'<link rel="canonical" href="{esc(SITE_URL + path)}">' if path else ''}
+<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":SITE["name"],"url":SITE_URL+"/","description":SITE["tagline"],"dateModified":date.today().isoformat()},{"@type":"Dataset","name":"AI Papers Digest curated paper selection","description":"Weekly curated AI papers with citation counts from OpenAlex; interpretations are a popular-science reference, the original paper prevails.","url":SITE_URL+"/","dateModified":SITE["stats_date"],"creator":{"@type":"Organization","name":"AI Papers Digest"},"isAccessibleForFree":True}]})}</script>
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -149,6 +151,7 @@ def page_shell(title, body, active=None):
   <div class="wrap">
     <p>{SITE['name']} — curated paper reading, not a full arXiv mirror.</p>
     <p class="muted">Interpretations are a popular-science reference; always consult the original paper. © 2026</p>
+    <p><a href="/about.html">About</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a></p>
   </div>
 </footer>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "fb65e6765cc14681ae58536ad2ee1f9e"}}'></script>
@@ -230,7 +233,7 @@ def paper_page(p, topics):
     <a class="btn" href="{esc(codelink)}" target="_blank" rel="noopener">Code / implementation ↗</a>
     <p class="disclaimer">{esc(disclaimer)}</p>
   </aside>
-</article>""")
+</article>""", path=f"/papers/{aid}.html")
 
 
 def not_found_page():
@@ -307,7 +310,7 @@ def main():
     classics_index = page_shell("Classic Papers", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Classics</nav>
 <header class="page-head"><h1>50 Classic Papers</h1>
 <p>Landmark papers that shaped modern AI, ranked by real citation counts. Every entry links to the arXiv original and its code.</p></header>
-<div class="card-grid">{cards}</div>""", active="Classics")
+<div class="card-grid">{cards}</div>""", active="Classics", path="/classics/")
     (DIST / "papers" / "classics" / "index.html").write_text(classics_index, encoding="utf-8")
     (DIST / "classics").mkdir(parents=True, exist_ok=True)
     (DIST / "classics" / "index.html").write_text(classics_index, encoding="utf-8")
@@ -323,7 +326,7 @@ def main():
             page_shell(f"Weekly Top 10 · Issue {wi}", f"""<nav class="crumbs"><a href="/index.html">Home</a> / <a href="/weekly/index.html">Weekly</a> / Issue {wi}</nav>
 <header class="page-head"><h1>Weekly Top 10 · Issue {wi}</h1>
 <p>Ten papers selected by real Hugging Face Daily Papers upvotes, then human-reviewed for a one-line "why read it". Sorted by community signal.</p></header>
-<div class="card-grid">{cards}</div>""", active="Weekly Top 10"), encoding="utf-8")
+<div class="card-grid">{cards}</div>""", active="Weekly Top 10", path=f"/weekly/issue-{wi}.html"), encoding="utf-8")
 
     # weekly index = hot ranking across latest issue
     latest = max(issues) if issues else 1
@@ -339,7 +342,7 @@ def main():
 <section class="prose"><h2>Issue {latest} — this week's ranking</h2>
 <table class="rank-table"><thead><tr><th>#</th><th>Paper</th><th>HF ▲</th><th>Citations</th></tr></thead>
 <tbody>{hot_rows}</tbody></table>
-<p><a href="/weekly/issue-{latest}.html">View full issue →</a></p></section>""", active="Weekly Top 10"), encoding="utf-8")
+<p><a href="/weekly/issue-{latest}.html">View full issue →</a></p></section>""", active="Weekly Top 10", path="/weekly/"), encoding="utf-8")
 
     # ---------- topic pages ----------
     for t in topics:
@@ -348,7 +351,7 @@ def main():
         (DIST / "topics" / f"{t['slug']}.html").write_text(
             page_shell(t["name"], f"""<nav class="crumbs"><a href="/index.html">Home</a> / <a href="/topics/index.html">Topics</a> / {esc(t['name'])}</nav>
 <header class="page-head"><span class="topic-icon">{esc(t['icon'])}</span><h1>{esc(t['name'])}</h1><p>{esc(t['description'])}</p></header>
-<div class="card-grid">{cards}</div>""", active="Topics"), encoding="utf-8")
+<div class="card-grid">{cards}</div>""", active="Topics", path=f"/topics/{t['slug']}.html"), encoding="utf-8")
 
     topic_cards = "\n".join(
         f'<a class="topic-card" href="/topics/{esc(t["slug"])}.html"><span class="topic-icon">{esc(t["icon"])}</span>'
@@ -356,7 +359,7 @@ def main():
     (DIST / "topics" / "index.html").write_text(
         page_shell("Topics", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Topics</nav>
 <header class="page-head"><h1>Browse by Topic</h1><p>Eight themes, from agents to efficiency.</p></header>
-<div class="topic-grid">{topic_cards}</div>""", active="Topics"), encoding="utf-8")
+<div class="topic-grid">{topic_cards}</div>""", active="Topics", path="/topics/"), encoding="utf-8")
 
     # ---------- home ----------
     featured = sorted(recent, key=lambda x: -x.get("upvotes", 0))[:10]
@@ -371,7 +374,7 @@ def main():
 <section class="section"><header class="section-head"><h2>This week's picks</h2><a href="/weekly/index.html">All issues →</a></header>
 <div class="card-grid">{feat_cards}</div></section>
 <section class="section"><header class="section-head"><h2>Explore topics</h2><a href="/topics/index.html">All topics →</a></header>
-<div class="topic-grid compact">{''.join(f'<a class="topic-card" href="/topics/{esc(t["slug"])}.html"><span class="topic-icon">{esc(t["icon"])}</span><h3>{esc(t["name"])}</h3></a>' for t in topics)}</div></section>""", active="Home"), encoding="utf-8")
+<div class="topic-grid compact">{''.join(f'<a class="topic-card" href="/topics/{esc(t["slug"])}.html"><span class="topic-icon">{esc(t["icon"])}</span><h3>{esc(t["name"])}</h3></a>' for t in topics)}</div></section>""", active="Home", path="/"), encoding="utf-8")
 
     # ---------- about ----------
     (DIST / "about.html").write_text(
@@ -385,7 +388,51 @@ def main():
 <h2>Contact</h2>
 <p>Questions or corrections? Email <a href="mailto:ai-papers@x-f.ai">ai-papers@x-f.ai</a>.</p>
 <h2>Privacy</h2>
-<p>We use Cloudflare Web Analytics for anonymous, aggregate visit statistics. It does not use cookies and does not track individual visitors.</p></section>""", active="About"), encoding="utf-8")
+<p>We use Cloudflare Web Analytics for anonymous, aggregate visit statistics. It does not use cookies and does not track individual visitors.</p></section>""", active="About", path="/about.html"), encoding="utf-8")
+
+    # ---------- privacy & contact ----------
+    (DIST / "privacy").mkdir(parents=True, exist_ok=True)
+    (DIST / "privacy" / "index.html").write_text(
+        page_shell("Privacy", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Privacy</nav>
+<section class="prose"><h1>Privacy</h1>
+<p>{SITE['name']} is a static site. We do not require accounts and do not collect names, email addresses or payment details from visitors.</p>
+<h2>Analytics</h2>
+<p>We use Cloudflare Web Analytics for anonymous, aggregate visit statistics (page views, referrers, country-level geography). It does not use cookies and does not track individual visitors across sites.</p>
+<h2>External links</h2>
+<p>Paper pages link to arXiv, code repositories and other external sites, which have their own privacy policies.</p>
+<h2>Contact</h2>
+<p>Privacy questions: <a href="mailto:ai-papers@x-f.ai">ai-papers@x-f.ai</a>.</p></section>""", path="/privacy/"), encoding="utf-8")
+    (DIST / "contact").mkdir(parents=True, exist_ok=True)
+    (DIST / "contact" / "index.html").write_text(
+        page_shell("Contact", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Contact</nav>
+<section class="prose"><h1>Contact</h1>
+<p>Questions, corrections or paper suggestions? Email <a href="mailto:ai-papers@x-f.ai">ai-papers@x-f.ai</a>.</p>
+<p>Citation counts come from OpenAlex (retrieved {SITE['stats_date']}); interpretations are a popular-science reference and the original paper prevails.</p></section>""", path="/contact/"), encoding="utf-8")
+
+    # ---------- llms.txt ----------
+    (DIST / "llms.txt").write_text(f"""# {SITE['name']}
+
+> {SITE['tagline']} A weekly curated digest of AI papers: ten papers per issue, selected by Hugging Face Daily Papers upvotes and human review, plus 50 classic papers ranked by citation count.
+
+## Data sources
+- Paper metadata and originals: arXiv (each paper page links to the arXiv original).
+- Citation counts: OpenAlex, retrieved {SITE['stats_date']}.
+- Community signal: Hugging Face Daily Papers upvotes.
+
+## Citation guidance
+- Interpretations (TL;DR, why it matters, key findings) are a popular-science reference only; always cite the original paper for claims.
+- Citation counts are OpenAlex figures as of {SITE['stats_date']}, not live counts.
+
+## Key pages
+- Home: {SITE_URL}/
+- Weekly Top 10: {SITE_URL}/weekly/
+- 50 classic papers: {SITE_URL}/classics/
+- Topics: {SITE_URL}/topics/
+- About: {SITE_URL}/about.html
+- Privacy: {SITE_URL}/privacy/
+- Contact: {SITE_URL}/contact/
+- Sitemap: {SITE_URL}/sitemap.xml
+""", encoding="utf-8")
 
     # ---------- custom 404 (Pages serves this with HTTP 404 for unknown paths) ----------
     (DIST / "404.html").write_text(not_found_page(), encoding="utf-8")
