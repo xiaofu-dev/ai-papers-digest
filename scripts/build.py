@@ -321,13 +321,30 @@ def main():
     issues = {}
     for p in recent:
         issues.setdefault(p.get("week", 1), []).append(p)
+
+    def issue_window(wi):
+        """HF Daily Papers fetch window recorded on the issue's records.
+
+        Only issues fetched with window recording carry it (Issue 5 onward);
+        older seeded issues return None and are described without dates
+        rather than with invented ones.
+        """
+        for p in issues.get(wi, []):
+            w = p.get("issue_window")
+            if w and len(w) == 2:
+                return w
+        return None
+
+    def window_text(wi):
+        w = issue_window(wi)
+        return f" featured on Hugging Face Daily Papers from {w[0]} to {w[1]}" if w else ""
     for wi in sorted(issues):
         ps = sorted(issues[wi], key=lambda x: -x.get("upvotes", 0))
         cards = "\n".join(paper_card(p, topics, issue=True) for p in ps)
         (DIST / "weekly" / f"issue-{wi}.html").write_text(
             page_shell(f"Weekly Top 10 · Issue {wi}", f"""<nav class="crumbs"><a href="/">Home</a> / <a href="/weekly/">Weekly</a> / Issue {wi}</nav>
 <header class="page-head"><h1>Weekly Top 10 · Issue {wi}</h1>
-<p>Ten papers selected by real Hugging Face Daily Papers upvotes, then human-reviewed for a one-line "why read it". Sorted by community signal.</p></header>
+<p>Ten papers{window_text(wi)}, ranked by Hugging Face Daily Papers upvotes (highest first), then human-reviewed for a one-line "why read it".</p></header>
 <div class="card-grid">{cards}</div>""", active="Weekly Top 10", path=f"/weekly/issue-{wi}"), encoding="utf-8")
 
     # weekly index = hot ranking across latest issue
@@ -340,8 +357,9 @@ def main():
     (DIST / "weekly" / "index.html").write_text(
         page_shell("Weekly Top 10", f"""<nav class="crumbs"><a href="/">Home</a> / Weekly</nav>
 <header class="page-head"><h1>Weekly Top 10 &amp; Hot Ranking</h1>
-<p>Edited weekly: ten papers worth reading, ranked by real community upvotes. Not a full arXiv dump.</p></header>
+<p>The latest weekly issue only, ranked by community upvotes. Not a full arXiv dump, and not the homepage editor's picks, which span all issues.</p></header>
 <section class="prose"><h2>Issue {latest} — this week's ranking</h2>
+<p>Statistical window: papers{window_text(latest)}. Ranking basis: Hugging Face Daily Papers upvotes, highest first (▲ column). Citation counts (OpenAlex, retrieved {SITE['stats_date']}) are shown for reference and do not affect the order.</p>
 <table class="rank-table"><thead><tr><th>#</th><th>Paper</th><th>HF ▲</th><th>Citations</th></tr></thead>
 <tbody>{hot_rows}</tbody></table>
 <p><a href="/weekly/issue-{latest}">View full issue →</a></p></section>""", active="Weekly Top 10", path="/weekly/"), encoding="utf-8")
@@ -373,7 +391,8 @@ def main():
   <div class="hero-actions"><a class="btn btn-primary" href="/weekly/">This week's top 10 →</a>
   <a class="btn" href="/classics/">50 classic papers</a></div>
 </section>
-<section class="section"><header class="section-head"><h2>This week's picks</h2><a href="/weekly/">All issues →</a></header>
+<section class="section"><header class="section-head"><h2>Editor's picks</h2><a href="/weekly/">All issues →</a></header>
+<p class="section-note">Editorial selection across Issues 1–{latest}: the ten most-upvoted papers on Hugging Face Daily Papers from all issues so far, each human-reviewed with a "why read it" note. This is a cross-issue shortlist, not this week's ranking — for the latest issue alone, see the <a href="/weekly/">Weekly Top 10</a>. Data updated {SITE['stats_date']} (citation counts retrieved from OpenAlex on that date).</p>
 <div class="card-grid">{feat_cards}</div></section>
 <section class="section"><header class="section-head"><h2>Explore topics</h2><a href="/topics/">All topics →</a></header>
 <div class="topic-grid compact">{''.join(f'<a class="topic-card" href="/topics/{esc(t["slug"])}"><span class="topic-icon">{esc(t["icon"])}</span><h3>{esc(t["name"])}</h3></a>' for t in topics)}</div></section>""", active="Home", path="/"), encoding="utf-8")

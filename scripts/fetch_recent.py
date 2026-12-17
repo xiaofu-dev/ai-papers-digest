@@ -214,6 +214,7 @@ def main():
         new_records.append({
             "arxiv_id": r["arxiv_id"],
             "week": week,
+            "issue_window": [start.isoformat(), end.isoformat()],
             "upvotes": r["upvotes"],
             "days_seen": sorted(r["days_seen"]),
             "github_repo": r["github_repo"],

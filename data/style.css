@@ -6,7 +6,7 @@
   --border: #262c3a;
   --text: #e7ebf3;
   --text-dim: #9aa4b8;
-  --muted: #6b7488;
+  --muted: #8a94a8; /* >=4.5:1 on --card/--bg (arXiv id, authors, muted text) */
   --accent: #6ee7b7;
   --accent-2: #60a5fa;
   --warn: #fbbf24;
@@ -58,6 +58,7 @@ main.wrap { padding-top: 40px; padding-bottom: 80px; min-height: 70vh; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 24px; }
 .section-head h2 { font-size: 1.5rem; margin: 0; letter-spacing: -0.02em; }
 .section-head a { font-size: 0.9rem; }
+.section-note { color: var(--text-dim); font-size: 0.9rem; margin: -12px 0 24px; max-width: 760px; }
 
 .crumbs { color: var(--muted); font-size: 0.85rem; margin-bottom: 24px; }
 .page-head { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
