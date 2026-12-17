@@ -18,8 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DIST = ROOT / "dist"
-# Absolute origin for sitemap/robots only. Pages keep relative links so the same
-# build works on pages.dev and on a custom domain. Optional; empty = relative.
+# Absolute origin for canonical/sitemap/robots. Internal links are root-absolute
+# canonical (extensionless) addresses, never relative or .html.
 SITE_URL = os.environ.get("SITE_URL", "https://ai-papers.x-f.ai").rstrip("/")
 def _stats_date():
     """Citation statistics date, derived from the data itself.
@@ -42,7 +42,7 @@ def _stats_date():
 SITE = {
     "name": "AI Papers Digest",
     "tagline": "Ten papers worth your time, every week.",
-    "base": "",  # relative links; pages.dev + custom-domain safe
+    "base": "",  # root-absolute canonical links
     "stats_date": _stats_date(),
     "source": "OpenAlex",
 }
@@ -114,17 +114,19 @@ def markdown_inline(text):
 
 
 def page_shell(title, body, active=None, path=None):
+    # Shared navigation uses root-absolute canonical addresses only.
+    # Relative hrefs resolved against inner pages (e.g. /weekly/weekly/...)
+    # and 404'd; extensionless paths are the final served addresses.
     nav = [
-        ("Home", "index.html"),
-        ("Weekly Top 10", "weekly/index.html"),
-        ("Classics", "papers/classics/index.html"),
-        ("Topics", "topics/index.html"),
-        ("About", "about.html"),
+        ("Home", "/"),
+        ("Weekly Top 10", "/weekly/"),
+        ("Classics", "/classics/"),
+        ("Topics", "/topics/"),
+        ("About", "/about"),
     ]
     nav_html = "\n".join(
-        f'<a href="{prefix}{href}" class="nav-link{" active" if active == label else ""}">{label}</a>'
+        f'<a href="{href}" class="nav-link{" active" if active == label else ""}">{label}</a>'
         for label, href in nav
-        for prefix in [""]
     )
     return f"""<!doctype html>
 <html lang="en">
@@ -140,7 +142,7 @@ def page_shell(title, body, active=None, path=None):
 <body>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="/index.html"><span class="brand-mark">◉</span> {SITE['name']}</a>
+    <a class="brand" href="/"><span class="brand-mark">◉</span> {SITE['name']}</a>
     <nav class="nav">{nav_html}</nav>
   </div>
 </header>
@@ -151,7 +153,7 @@ def page_shell(title, body, active=None, path=None):
   <div class="wrap">
     <p>{SITE['name']} — curated paper reading, not a full arXiv mirror.</p>
     <p class="muted">Interpretations are a popular-science reference; always consult the original paper. © 2026</p>
-    <p><a href="/about.html">About</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a></p>
+    <p><a href="/about">About</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a></p>
   </div>
 </footer>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "fb65e6765cc14681ae58536ad2ee1f9e"}}'></script>
@@ -171,7 +173,7 @@ def paper_card(p, topics, issue=False):
     topic_html = f'<span class="badge badge-topic">{esc(topic_name(topic, topics))}</span>' if topic else ""
     tldr = markdown_inline(p.get("tldr"))
     why = markdown_inline(p.get("why_it_matters"))
-    href = f"/papers/{aid}.html"
+    href = f"/papers/{aid}"
     return f"""<article class="paper-card">
   <div class="card-top">
     <span class="arxiv-id">arXiv:{esc(aid)}</span>
@@ -198,14 +200,14 @@ def paper_page(p, topics):
     findings = p.get("key_findings") or []
     findings_html = "\n".join(f"<li>{markdown_inline(f)}</li>" for f in findings) or "<li>See original paper for key results.</li>"
     topic = p.get("topic")
-    topic_html = f'<a class="badge badge-topic" href="/topics/{esc(topic)}.html">{esc(topic_name(topic, topics))}</a>' if topic else ""
+    topic_html = f'<a class="badge badge-topic" href="/topics/{esc(topic)}">{esc(topic_name(topic, topics))}</a>' if topic else ""
     up = p.get("upvotes")
     up_html = f'<span class="badge">▲ {up} HF upvotes</span>' if up else ""
     tldr_html = "\n".join(f"<p>{markdown_inline(line)}</p>" for line in tldr.split("\n") if line.strip())
     why_html = markdown_inline(why)
     disclaimer = DISCLAIMER.format(date=SITE["stats_date"])
     codelink = code_url(p)
-    return page_shell(title, f"""<nav class="crumbs"><a href="/index.html">Home</a> / <a href="/papers/classics/index.html">Papers</a> / arXiv:{esc(aid)}</nav>
+    return page_shell(title, f"""<nav class="crumbs"><a href="/">Home</a> / <a href="/classics/">Papers</a> / arXiv:{esc(aid)}</nav>
 <article class="paper-detail">
   <div class="detail-head">
     <span class="arxiv-id">arXiv:{esc(aid)}</span>
@@ -233,21 +235,21 @@ def paper_page(p, topics):
     <a class="btn" href="{esc(codelink)}" target="_blank" rel="noopener">Code / implementation ↗</a>
     <p class="disclaimer">{esc(disclaimer)}</p>
   </aside>
-</article>""", path=f"/papers/{aid}.html")
+</article>""", path=f"/papers/{aid}")
 
 
 def not_found_page():
     """Custom 404 page. Cloudflare Pages serves this with HTTP 404 for unknown paths.
     Uses the same page_shell/classes as every other page so styling is identical.
     """
-    return page_shell("Page Not Found", f"""<nav class="crumbs"><a href="/index.html">Home</a> / 404</nav>
+    return page_shell("Page Not Found", f"""<nav class="crumbs"><a href="/">Home</a> / 404</nav>
 <section class="prose not-found">
   <h1>404 — Page not found</h1>
   <p>That page doesn't exist, or it has moved. The address may be misspelled, or the paper may no longer be in this week's digest.</p>
   <p>Try the homepage, this week's top 10, or browse the classics.</p>
-  <p class="hero-actions"><a class="btn btn-primary" href="/index.html">← Back to home</a>
-  <a class="btn" href="/weekly/index.html">This week's top 10</a>
-  <a class="btn" href="/papers/classics/index.html">50 classic papers</a></p>
+  <p class="hero-actions"><a class="btn btn-primary" href="/">← Back to home</a>
+  <a class="btn" href="/weekly/">This week's top 10</a>
+  <a class="btn" href="/classics/">50 classic papers</a></p>
 </section>""")
 
 
@@ -307,7 +309,7 @@ def main():
     # Keep the original /papers/classics/ page byte-for-byte stable for existing
     # links, and also publish the canonical /classics/ alias requested by users.
     cards = "\n".join(paper_card(p, topics) for p in classics_sorted)
-    classics_index = page_shell("Classic Papers", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Classics</nav>
+    classics_index = page_shell("Classic Papers", f"""<nav class="crumbs"><a href="/">Home</a> / Classics</nav>
 <header class="page-head"><h1>50 Classic Papers</h1>
 <p>Landmark papers that shaped modern AI, ranked by real citation counts. Every entry links to the arXiv original and its code.</p></header>
 <div class="card-grid">{cards}</div>""", active="Classics", path="/classics/")
@@ -323,41 +325,41 @@ def main():
         ps = sorted(issues[wi], key=lambda x: -x.get("upvotes", 0))
         cards = "\n".join(paper_card(p, topics, issue=True) for p in ps)
         (DIST / "weekly" / f"issue-{wi}.html").write_text(
-            page_shell(f"Weekly Top 10 · Issue {wi}", f"""<nav class="crumbs"><a href="/index.html">Home</a> / <a href="/weekly/index.html">Weekly</a> / Issue {wi}</nav>
+            page_shell(f"Weekly Top 10 · Issue {wi}", f"""<nav class="crumbs"><a href="/">Home</a> / <a href="/weekly/">Weekly</a> / Issue {wi}</nav>
 <header class="page-head"><h1>Weekly Top 10 · Issue {wi}</h1>
 <p>Ten papers selected by real Hugging Face Daily Papers upvotes, then human-reviewed for a one-line "why read it". Sorted by community signal.</p></header>
-<div class="card-grid">{cards}</div>""", active="Weekly Top 10", path=f"/weekly/issue-{wi}.html"), encoding="utf-8")
+<div class="card-grid">{cards}</div>""", active="Weekly Top 10", path=f"/weekly/issue-{wi}"), encoding="utf-8")
 
     # weekly index = hot ranking across latest issue
     latest = max(issues) if issues else 1
     hot = sorted(issues.get(latest, []), key=lambda x: -x.get("upvotes", 0))
     hot_rows = "\n".join(
-        f'<tr><td class="rank">{i}</td><td><a href="/papers/{esc(p["arxiv_id"])}.html">{esc(title_of(p))}</a></td>'
+        f'<tr><td class="rank">{i}</td><td><a href="/papers/{esc(p["arxiv_id"])}">{esc(title_of(p))}</a></td>'
         f'<td class="num">▲ {p.get("upvotes",0)}</td><td class="num">{citations_of(p) if isinstance(citations_of(p),int) else "n/a"}</td></tr>'
         for i, p in enumerate(hot, 1))
     (DIST / "weekly" / "index.html").write_text(
-        page_shell("Weekly Top 10", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Weekly</nav>
+        page_shell("Weekly Top 10", f"""<nav class="crumbs"><a href="/">Home</a> / Weekly</nav>
 <header class="page-head"><h1>Weekly Top 10 &amp; Hot Ranking</h1>
 <p>Edited weekly: ten papers worth reading, ranked by real community upvotes. Not a full arXiv dump.</p></header>
 <section class="prose"><h2>Issue {latest} — this week's ranking</h2>
 <table class="rank-table"><thead><tr><th>#</th><th>Paper</th><th>HF ▲</th><th>Citations</th></tr></thead>
 <tbody>{hot_rows}</tbody></table>
-<p><a href="/weekly/issue-{latest}.html">View full issue →</a></p></section>""", active="Weekly Top 10", path="/weekly/"), encoding="utf-8")
+<p><a href="/weekly/issue-{latest}">View full issue →</a></p></section>""", active="Weekly Top 10", path="/weekly/"), encoding="utf-8")
 
     # ---------- topic pages ----------
     for t in topics:
         ps = [p for p in all_papers if p.get("topic") == t["slug"]]
         cards = "\n".join(paper_card(p, topics) for p in ps)
         (DIST / "topics" / f"{t['slug']}.html").write_text(
-            page_shell(t["name"], f"""<nav class="crumbs"><a href="/index.html">Home</a> / <a href="/topics/index.html">Topics</a> / {esc(t['name'])}</nav>
+            page_shell(t["name"], f"""<nav class="crumbs"><a href="/">Home</a> / <a href="/topics/">Topics</a> / {esc(t['name'])}</nav>
 <header class="page-head"><span class="topic-icon">{esc(t['icon'])}</span><h1>{esc(t['name'])}</h1><p>{esc(t['description'])}</p></header>
-<div class="card-grid">{cards}</div>""", active="Topics", path=f"/topics/{t['slug']}.html"), encoding="utf-8")
+<div class="card-grid">{cards}</div>""", active="Topics", path=f"/topics/{t['slug']}"), encoding="utf-8")
 
     topic_cards = "\n".join(
-        f'<a class="topic-card" href="/topics/{esc(t["slug"])}.html"><span class="topic-icon">{esc(t["icon"])}</span>'
+        f'<a class="topic-card" href="/topics/{esc(t["slug"])}"><span class="topic-icon">{esc(t["icon"])}</span>'
         f'<h3>{esc(t["name"])}</h3><p>{esc(t["description"])}</p></a>' for t in topics)
     (DIST / "topics" / "index.html").write_text(
-        page_shell("Topics", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Topics</nav>
+        page_shell("Topics", f"""<nav class="crumbs"><a href="/">Home</a> / Topics</nav>
 <header class="page-head"><h1>Browse by Topic</h1><p>Eight themes, from agents to efficiency.</p></header>
 <div class="topic-grid">{topic_cards}</div>""", active="Topics", path="/topics/"), encoding="utf-8")
 
@@ -368,17 +370,17 @@ def main():
         page_shell("Home", f"""<section class="hero">
   <h1>{esc(SITE['tagline'])}</h1>
   <p>A weekly curated digest of AI papers. Each week we pick ten papers worth your time, explain them in plain English, and link to the original paper and code. No arXiv dump — just editorial selection with a stated reason.</p>
-  <div class="hero-actions"><a class="btn btn-primary" href="/weekly/index.html">This week's top 10 →</a>
-  <a class="btn" href="/papers/classics/index.html">50 classic papers</a></div>
+  <div class="hero-actions"><a class="btn btn-primary" href="/weekly/">This week's top 10 →</a>
+  <a class="btn" href="/classics/">50 classic papers</a></div>
 </section>
-<section class="section"><header class="section-head"><h2>This week's picks</h2><a href="/weekly/index.html">All issues →</a></header>
+<section class="section"><header class="section-head"><h2>This week's picks</h2><a href="/weekly/">All issues →</a></header>
 <div class="card-grid">{feat_cards}</div></section>
-<section class="section"><header class="section-head"><h2>Explore topics</h2><a href="/topics/index.html">All topics →</a></header>
-<div class="topic-grid compact">{''.join(f'<a class="topic-card" href="/topics/{esc(t["slug"])}.html"><span class="topic-icon">{esc(t["icon"])}</span><h3>{esc(t["name"])}</h3></a>' for t in topics)}</div></section>""", active="Home", path="/"), encoding="utf-8")
+<section class="section"><header class="section-head"><h2>Explore topics</h2><a href="/topics/">All topics →</a></header>
+<div class="topic-grid compact">{''.join(f'<a class="topic-card" href="/topics/{esc(t["slug"])}"><span class="topic-icon">{esc(t["icon"])}</span><h3>{esc(t["name"])}</h3></a>' for t in topics)}</div></section>""", active="Home", path="/"), encoding="utf-8")
 
     # ---------- about ----------
     (DIST / "about.html").write_text(
-        page_shell("About", f"""<nav class="crumbs"><a href="/index.html">Home</a> / About</nav>
+        page_shell("About", f"""<nav class="crumbs"><a href="/">Home</a> / About</nav>
 <section class="prose"><h1>About {SITE['name']}</h1>
 <p>We publish one issue per week: ten AI papers selected for real community signal (Hugging Face Daily Papers upvotes, citation growth from OpenAlex) and reviewed by a human who writes a one-line reason each paper is worth reading. If we can't write that line, the paper doesn't make the issue.</p>
 <h2>How we handle facts</h2>
@@ -388,12 +390,12 @@ def main():
 <h2>Contact</h2>
 <p>Questions or corrections? Email <a href="mailto:ai-papers@x-f.ai">ai-papers@x-f.ai</a>.</p>
 <h2>Privacy</h2>
-<p>We use Cloudflare Web Analytics for anonymous, aggregate visit statistics. It does not use cookies and does not track individual visitors.</p></section>""", active="About", path="/about.html"), encoding="utf-8")
+<p>We use Cloudflare Web Analytics for anonymous, aggregate visit statistics. It does not use cookies and does not track individual visitors.</p></section>""", active="About", path="/about"), encoding="utf-8")
 
     # ---------- privacy & contact ----------
     (DIST / "privacy").mkdir(parents=True, exist_ok=True)
     (DIST / "privacy" / "index.html").write_text(
-        page_shell("Privacy", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Privacy</nav>
+        page_shell("Privacy", f"""<nav class="crumbs"><a href="/">Home</a> / Privacy</nav>
 <section class="prose"><h1>Privacy</h1>
 <p>{SITE['name']} is a static site. We do not require accounts and do not collect names, email addresses or payment details from visitors.</p>
 <h2>Analytics</h2>
@@ -404,7 +406,7 @@ def main():
 <p>Privacy questions: <a href="mailto:ai-papers@x-f.ai">ai-papers@x-f.ai</a>.</p></section>""", path="/privacy/"), encoding="utf-8")
     (DIST / "contact").mkdir(parents=True, exist_ok=True)
     (DIST / "contact" / "index.html").write_text(
-        page_shell("Contact", f"""<nav class="crumbs"><a href="/index.html">Home</a> / Contact</nav>
+        page_shell("Contact", f"""<nav class="crumbs"><a href="/">Home</a> / Contact</nav>
 <section class="prose"><h1>Contact</h1>
 <p>Questions, corrections or paper suggestions? Email <a href="mailto:ai-papers@x-f.ai">ai-papers@x-f.ai</a>.</p>
 <p>Citation counts come from OpenAlex (retrieved {SITE['stats_date']}); interpretations are a popular-science reference and the original paper prevails.</p></section>""", path="/contact/"), encoding="utf-8")
@@ -428,7 +430,7 @@ def main():
 - Weekly Top 10: {SITE_URL}/weekly/
 - 50 classic papers: {SITE_URL}/classics/
 - Topics: {SITE_URL}/topics/
-- About: {SITE_URL}/about.html
+- About: {SITE_URL}/about
 - Privacy: {SITE_URL}/privacy/
 - Contact: {SITE_URL}/contact/
 - Sitemap: {SITE_URL}/sitemap.xml
@@ -451,7 +453,10 @@ def main():
         elif rel.endswith("/index.html"):
             urls.append("/" + rel[:-11] + "/")
         else:
-            urls.append("/" + rel)
+            # Final served address is extensionless (Cloudflare Pages
+            # redirects .html -> extensionless); sitemap must list the
+            # final address, matching canonical and internal links.
+            urls.append("/" + rel[:-len(".html")])
     urls = sorted(set(urls))
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          "".join(f"  <url><loc>{esc(SITE_URL + u)}</loc></url>\n" for u in urls) + "</urlset>\n"
@@ -460,9 +465,20 @@ def main():
     (DIST / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
 
-    # Canonicalize the two legacy classics aliases without duplicating page content.
+    # Legacy .html addresses keep working as redirects to the canonical
+    # extensionless addresses (specific index rules before splats).
     (DIST / "_redirects").write_text(
-        "/classics /classics/ 301\n/classics.html /classics/ 301\n", encoding="utf-8")
+        "/index.html / 301\n"
+        "/about.html /about 301\n"
+        "/weekly/index.html /weekly/ 301\n"
+        "/topics/index.html /topics/ 301\n"
+        "/papers/classics/index.html /classics/ 301\n"
+        "/papers/classics/ /classics/ 301\n"
+        "/classics /classics/ 301\n"
+        "/classics.html /classics/ 301\n"
+        "/papers/*.html /papers/:splat 301\n"
+        "/weekly/*.html /weekly/:splat 301\n"
+        "/topics/*.html /topics/:splat 301\n", encoding="utf-8")
 
     print(f"Built {len(list(DIST.rglob('*.html')))} HTML pages into {DIST}")
     print(f"  classics: {len(classics_sorted)}, recent: {len(recent)}, topics: {len(topics)}")

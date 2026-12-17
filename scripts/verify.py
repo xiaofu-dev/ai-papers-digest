@@ -102,7 +102,7 @@ def main():
     else:
         txt = classics_alias.read_text(encoding="utf-8")
         card_count = txt.count('class="paper-card"')
-        paper_links = set(re.findall(r'href="/papers/\d{4}\.\d{4,5}\.html"', txt))
+        paper_links = set(re.findall(r'href="/papers/\d{4}\.\d{4,5}"', txt))
         if card_count != 50 or len(paper_links) != 50:
             bad(f"classics index mismatch: {card_count} cards, {len(paper_links)} unique paper links (expected 50/50)")
         else:
@@ -124,11 +124,75 @@ def main():
         bad("_redirects missing")
     else:
         redirects = redirects_path.read_text(encoding="utf-8")
-        required_rules = ["/classics /classics/ 301", "/classics.html /classics/ 301"]
+        required_rules = ["/classics /classics/ 301", "/classics.html /classics/ 301",
+                          "/about.html /about 301", "/index.html / 301",
+                          "/papers/*.html /papers/:splat 301",
+                          "/weekly/*.html /weekly/:splat 301",
+                          "/topics/*.html /topics/:splat 301"]
         if all(rule in redirects for rule in required_rules):
             ok("classics alias redirects are configured")
         else:
             bad("classics alias redirects missing")
+
+
+    # ---------- 1c. canonical / sitemap / nav address consistency ----------
+    # Final served addresses are extensionless; sitemap, canonical and
+    # internal links must all point at them (legacy .html only redirects).
+    if sitemap_path.exists():
+        loc_paths = [urlsplit(u).path for u in re.findall(r"<loc>(.*?)</loc>", sitemap_path.read_text(encoding="utf-8"))]
+        html_locs = [u for u in loc_paths if u.endswith(".html")]
+        if html_locs:
+            bad(f"sitemap still lists .html addresses: {html_locs[:5]}")
+        else:
+            ok(f"sitemap lists {len(loc_paths)} extensionless canonical addresses, no .html")
+    else:
+        loc_paths = []
+    bad_canonical = []
+    bad_href = []
+    for p in htmls:
+        if p.name == "404.html":
+            continue
+        txt = p.read_text(encoding="utf-8")
+        m = re.search(r'<link rel="canonical" href="([^"]+)"', txt)
+        if not m:
+            bad_canonical.append(f"{p.relative_to(DIST)}: no canonical")
+        else:
+            cpath = urlsplit(m.group(1)).path
+            if cpath.endswith(".html"):
+                bad_canonical.append(f"{p.relative_to(DIST)}: canonical {cpath}")
+            elif loc_paths and cpath not in loc_paths and cpath != "/papers/classics/":
+                # duplicate classics alias page canonicalizes to /classics/
+                if not (str(p.relative_to(DIST)) == "papers/classics/index.html" and cpath == "/classics/"):
+                    bad_canonical.append(f"{p.relative_to(DIST)}: canonical {cpath} not in sitemap")
+        for href in re.findall(r'href="([^"]+)"', txt):
+            if href.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            if not href.startswith("/"):
+                bad_href.append(f"{p.relative_to(DIST)} -> relative {href}")
+            elif href.split("#")[0].split("?")[0].endswith(".html"):
+                bad_href.append(f"{p.relative_to(DIST)} -> .html {href}")
+    if bad_canonical:
+        bad(f"canonical mismatches: {len(bad_canonical)}")
+        for x in bad_canonical[:10]: bad(f"  CANONICAL: {x}")
+    else:
+        ok("every page canonical is extensionless and present in sitemap")
+    if bad_href:
+        bad(f"non-canonical internal hrefs: {len(bad_href)}")
+        for x in bad_href[:10]: bad(f"  HREF: {x}")
+    else:
+        ok("no relative or .html internal hrefs anywhere")
+
+    # shared nav identical (root-absolute) on home / weekly / paper / topic
+    expected_nav = ["/", "/weekly/", "/classics/", "/topics/", "/about"]
+    sample_pages = [DIST / "index.html", DIST / "weekly" / "index.html",
+                    sorted((DIST / "papers").glob("*.html"))[0],
+                    sorted(p for p in (DIST / "topics").glob("*.html") if p.name != "index.html")[0]]
+    for sp in sample_pages:
+        nav_hrefs = re.findall(r'<a href="([^"]+)" class="nav-link', sp.read_text(encoding="utf-8"))
+        if nav_hrefs == expected_nav:
+            ok(f"shared nav root-absolute on {sp.relative_to(DIST)}")
+        else:
+            bad(f"shared nav mismatch on {sp.relative_to(DIST)}: {nav_hrefs}")
 
     # ---------- 2. 0 dead internal links ----------
     dead = []
@@ -147,10 +211,13 @@ def main():
             clean = href.split("#")[0].split("?")[0]
             if not clean:
                 continue
-            # root-relative path -> dist/clean
+            # root-relative canonical path -> built file. Extensionless
+            # file pages are stored as <name>.html on disk.
             target = DIST / clean.lstrip("/")
             if clean.endswith("/"):
                 target = target / "index.html"
+            elif not target.exists():
+                target = DIST / (clean.lstrip("/") + ".html")
             if not target.exists():
                 dead.append(f"{p.relative_to(DIST)} -> {href}")
     if dead:
